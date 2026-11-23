@@ -48,6 +48,7 @@ if(!storage){error='当前浏览器不能保存错题；本次记录仅在当前
 try{storage.setItem(STORAGE_KEY,JSON.stringify({version:1,items:Object.keys(items).map(function(k){return items[k];})}));error='';dirty=false;return true;}
 catch(e){error='错题暂时未能保存，刷新后可能丢失；请检查浏览器存储空间或设置。';return false;}
 }
+function changed(change){if(typeof opts.onChange==='function')try{opts.onChange(change);}catch(e){error='同步队列暂时无法保存，请导出学习记录备份。';}}
 function resolve(key){
 if(models[key])return Object.assign({},models[key],{orphan:false,changed:!!(items[key]&&items[key].fingerprint!==fingerprint(models[key].q))});
 var item=items[key];return item?{key:key,source:item.source,q:item.snapshot,orphan:true,changed:false}:null;
@@ -79,12 +80,13 @@ if(!correct||item){
 item=entryFor(m);item.snapshot=m.q;item.fingerprint=fingerprint(m.q);item.attemptCount+=1;item.lastReviewAt=now();item.lastResult=correct?'correct':'wrong';
 if(!correct){item.status='pending';item.wrongCount+=1;item.lastWrongAt=now();item.lastSelected=a.selected.slice();}
 items[key]=item;persist();
+changed({kind:'mistake',key:key,action:'set',item:item,deltaWrong:correct?0:1,deltaAttempts:1,statusChanged:!correct});
 }
 return a.result;
 }
-function add(key){var m=resolve(key);if(!m)return false;read();if(items[key])return true;var item=entryFor(m);item.manual=true;items[key]=item;return persist();}
-function mark(key){read();if(!items[key])return false;items[key].status=items[key].status==='mastered'?'pending':'mastered';return persist();}
-function remove(key){read();if(!items[key])return false;delete items[key];return persist();}
+function add(key){var m=resolve(key);if(!m)return false;read();if(items[key])return true;var item=entryFor(m);item.manual=true;items[key]=item;var saved=persist();changed({kind:'mistake',key:key,action:'set',item:item,deltaWrong:0,deltaAttempts:0,statusChanged:false});return saved;}
+function mark(key){read();if(!items[key])return false;items[key].status=items[key].status==='mastered'?'pending':'mastered';var saved=persist();changed({kind:'mistake',key:key,action:'set',item:items[key],deltaWrong:0,deltaAttempts:0,statusChanged:true});return saved;}
+function remove(key){read();if(!items[key])return false;delete items[key];var saved=persist();changed({kind:'mistake',key:key,action:'remove'});return saved;}
 function reset(key){if(!resolve(key))return false;delete sessions[key];return true;}
 function entries(){return Object.keys(items).map(function(k){return items[k];}).sort(function(a,b){return String(b.lastWrongAt||b.createdAt).localeCompare(String(a.lastWrongAt||a.createdAt));});}
 function explanation(m){

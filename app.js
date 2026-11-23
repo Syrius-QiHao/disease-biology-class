@@ -5,7 +5,7 @@ var quiz=null;
 var previousRoute=null;
 var bankQueue=[];
 var pptFiles=window.PPT_FILES||[];
-var updateLog=[{date:'2026-11-19',title:'寄生虫、微生物资料与逐题练习',items:['新增寄生虫学2章、微生物学5章，共7份课件、60节梳理，保留原文件下载和具体页码。','核对23条相关习题；16条考点可对应、5条存疑、2条不完整，恢复原图中可确认的4题选项。','补充11条跨学科习题关联，保留原题号；题库改为一次一道，手动提交后查看解析，答错继续进入错题本。']},{date:'2026-11-11',title:'资料题库合并更新',items:['课程练习题统一合并至资料题库，按题干去重；选项不同的重复题只保留一个版本。','补充题目来源位置、课件核对信息和待核提示，支持搜索与筛选。']},{
+var updateLog=[{date:'2026-11-23',title:'学习记录云同步接入',items:['接入课程页面的登录和同步状态，错题本与背诵掌握标记可按账号同步。','保留寄生虫、微生物、资料题去重和逐题作答；旧浏览器记录可手动导入，原记录继续保留。','同步失败时保留本机待传队列，并提示接口部署、登录或云端服务问题。']},{date:'2026-11-19',title:'寄生虫、微生物资料与逐题练习',items:['新增寄生虫学2章、微生物学5章，共7份课件、60节梳理，保留原文件下载和具体页码。','核对23条相关习题；16条考点可对应、5条存疑、2条不完整，恢复原图中可确认的4题选项。','补充11条跨学科习题关联，保留原题号；题库改为一次一道，手动提交后查看解析，答错继续进入错题本。']},{date:'2026-11-11',title:'资料题库合并更新',items:['课程练习题统一合并至资料题库，按题干去重；选项不同的重复题只保留一个版本。','补充题目来源位置、课件核对信息和待核提示，支持搜索与筛选。']},{date:'2026-11-08',title:'学习记录同步接入',items:['新增学习账号与同步状态入口，支持错题本和背诵掌握标记按账号保存。','本机旧记录可手动导入；离线记录保留在本机，联网并登录后继续同步。','支持导出学习记录备份；云端是否已连接请查看页面顶部状态。']},{
 date:'2026-11-06',title:'题库与学习功能更新',items:[
 '免疫学练习题去重后收录 283 题，标注题目来源与对应课件；存疑题暂不收录。',
 '整合发病学总论及应激、缺氧、休克、发热、缺血再灌注损伤五个专题，补充课件、题目和背诵卡。',
@@ -15,7 +15,9 @@ date:'2026-11-06',title:'题库与学习功能更新',items:[
 ]}];
 var state={xtSection:'all',xtStatus:'all',xtQuery:'',xtPage:1,bankTab:'practice',bankChapter:'all',bankType:'all',bankTopic:'all',bankSource:'all',bankPageIndex:1,reciteChapter:'all',mapModule:'immunology',bankModule:'immunology',reciteModule:'immunology',pptModule:'immunology',mistakeModule:'all',mistakeType:'all',mistakeStatus:'pending'};
 var mastery=new Set();
-try{mastery=new Set(JSON.parse(localStorage.getItem('disease-biology-mastery-v1')||'[]'));}catch(e){}
+function learningStorage(){try{return window.CourseSync?window.CourseSync.storage:window.localStorage;}catch(e){return null;}}
+function readMastery(){try{var store=learningStorage();mastery=new Set(JSON.parse(store&&store.getItem('disease-biology-mastery-v1')||'[]'));}catch(e){mastery=new Set();}}
+readMastery();
 var app=document.getElementById('app');
 function esc(v){return String(v==null?'':v).replace(/学习通免疫题目(?:\.docx)?|学习通题目|学习通/g,'课程练习资料').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function clean(v){return String(v||'').replace(/\*\*/g,'');}
@@ -234,7 +236,7 @@ function mistakesPage(){
 var all=quiz.entries(),pending=all.filter(function(x){return x.status==='pending';}).length;
 var list=all.filter(function(x){var m=quiz.resolve(x.key),q=m.q;if(state.mistakeModule!=='all'&&(q.module||'immunology')!==state.mistakeModule)return false;if(state.mistakeType!=='all'&&(q.questionType||'single')!==state.mistakeType)return false;return state.mistakeStatus==='all'||x.status===state.mistakeStatus;});
 var head='<div class="page-head"><div><div class="eyebrow">REVIEW NOTEBOOK</div><h1>错题本</h1><p>答错的选择题自动收录，也可手动收录回忆题与主观题。</p></div><a class="btn btn-soft" href="#bank">返回题库 →</a></div>';
-var stats='<div class="notebook-summary"><div><strong>'+pending+'</strong><span>待复习</span></div><div><strong>'+(all.length-pending)+'</strong><span>已掌握</span></div><div><strong>'+all.length+'</strong><span>收录总数</span></div></div><p class="notebook-note">记录保存在当前浏览器，换设备不会自动同步。复习答对后，可自行标记“已掌握”。</p>';
+var stats='<div class="notebook-summary"><div><strong>'+pending+'</strong><span>待复习</span></div><div><strong>'+(all.length-pending)+'</strong><span>已掌握</span></div><div><strong>'+all.length+'</strong><span>收录总数</span></div></div><p class="notebook-note">登录并连接云同步后，可在其他设备继续复习；同步状态见页面顶部。复习答对后，可自行标记“已掌握”。</p>';
 var filter='<div class="filters"><select class="filter-select" data-filter="mistakeModule" aria-label="错题所属模块"><option value="all">全部模块</option>'+data.modules.map(function(m){return '<option value="'+m.id+'"'+selected(m.id,state.mistakeModule)+'>'+esc(m.name)+'</option>';}).join('')+'</select><select class="filter-select" data-filter="mistakeType" aria-label="错题题型"><option value="all">全部题型</option>'+['single','multiple','term','short','case'].map(function(t){return '<option value="'+t+'"'+selected(t,state.mistakeType)+'>'+questionTypeName(t)+'</option>';}).join('')+'</select>'+mistakeStatusOptions()+'<span class="count">本次筛选 '+list.length+' 题</span></div>';
 var cards=list.map(function(x){var m=quiz.resolve(x.key),day=studyDay(x.lastWrongAt||x.createdAt||'');return '<section class="notebook-item"><div class="notebook-meta"><span class="notebook-state '+x.status+'">'+(x.status==='mastered'?'已掌握':'待复习')+'</span><span>'+(x.wrongCount?'答错 '+x.wrongCount+' 次':'手动收录')+(day?' · '+esc(day):'')+'</span></div>'+(m.orphan?'<p class="notebook-note">当前题库已找不到此题，以下保留的是历史题目。</p>':m.changed?'<p class="notebook-note">题目内容已有更新，请按当前版本重新复习。</p>':'')+(CourseQuiz.answers(m.q)?choiceCard(m.q,m.source):manualCard(m.q,m.source))+'<div class="notebook-tools"><button type="button" class="tiny-btn" data-master-mistake="'+esc(x.key)+'">'+(x.status==='mastered'?'标记需再复习':'标记已掌握')+'</button><button type="button" class="tiny-btn remove-mistake" data-remove-mistake="'+esc(x.key)+'">移出错题本</button></div></section>';}).join('');
 return head+stats+(quiz.storageError()?'<div class="subtle-alert" role="status">'+esc(quiz.storageError())+'</div>':'')+filter+'<div class="question-list">'+(list.length?cards:'<div class="empty notebook-empty">'+(!all.length?'这里还没有错题。去题库试做一题，提交后答错的题会自动记在这里。':'此筛选下没有题目，可以切换模块、题型或复习状态。')+'<br><a class="link" href="#bank">进入题库 →</a></div>')+'</div>';
@@ -260,7 +262,7 @@ var n=cards.filter(function(x){return mastery.has(x.id);}).length;
 var head='<div class="page-head"><div><div class="eyebrow">ACTIVE RECALL</div><h1>问答题背诵</h1><p>先想答案，再展开要点；每张卡片都能回到课件页码。</p></div></div>'+
 '<div class="filters">'+moduleSelect('recite')+chapterSelect('recite')+'<span class="count">'+cards.length+' 张卡片</span></div>';
 if(!cards.length)return head+'<div class="empty">当前模块尚未整理背诵卡。可先进入<a class="link" href="#module/'+esc(state.reciteModule)+'">模块目录</a>查看已有知识点与课件。</div>';
-return head+'<div class="study-banner" style="margin:0 0 22px"><div style="width:100%"><strong>本次筛选：已掌握 '+n+' / '+cards.length+'</strong><div class="progress-bar"><span style="width:'+(cards.length?Math.round(n/cards.length*100):0)+'%"></span></div><span class="progress-copy">进度保存在当前浏览器中。换设备时需重新标记。</span></div></div>'+
+return head+'<div class="study-banner" style="margin:0 0 22px"><div style="width:100%"><strong>本次筛选：已掌握 '+n+' / '+cards.length+'</strong><div class="progress-bar"><span style="width:'+(cards.length?Math.round(n/cards.length*100):0)+'%"></span></div><span class="progress-copy">登录并连接云同步后，掌握标记可随账号保存；状态见页面顶部。</span></div></div>'+
 '<div class="recite-grid">'+cards.map(function(c){return '<article class="flashcard'+(mastery.has(c.id)?' mastered':'')+'" data-card="'+c.id+'"><span class="label">'+esc(chapter(c.chapter).title)+' · '+(mastery.has(c.id)?'已掌握':'待背诵')+'</span><h3>'+esc(c.prompt)+'</h3><div class="answer" hidden>'+esc(c.answer)+'</div><div class="flash-foot"><button class="tiny-btn primary" data-reveal="'+c.id+'">显示答案</button><button class="tiny-btn" data-mastery="'+c.id+'">'+(mastery.has(c.id)?'标记需再背':'标记已掌握')+'</button><small>来源：'+esc(sourceText(c.source))+'</small></div></article>';}).join('')+'</div>';
 }
 function searchPage(query){
@@ -318,7 +320,7 @@ var xtReset=e.target.closest('[data-xt-reset]');if(xtReset){state.xtSection='all
 var materialReset=e.target.closest('[data-material-reset]');if(materialReset){state.xtQuery='';state.xtStatus='all';state.bankChapter='all';state.bankType='all';state.bankSource='all';state.bankPageIndex=1;render(false);return;}
 if(handleQuizClick(e))return;
 var reveal=e.target.closest('[data-reveal]');if(reveal){var card=reveal.closest('.flashcard');var answer=card.querySelector('.answer');answer.hidden=!answer.hidden;reveal.textContent=answer.hidden?'显示答案':'收起答案';return;}
-var mark=e.target.closest('[data-mastery]');if(mark){var id=mark.dataset.mastery;if(mastery.has(id))mastery.delete(id);else mastery.add(id);try{localStorage.setItem('disease-biology-mastery-v1',JSON.stringify(Array.from(mastery)));}catch(err){}render(true);return;}
+var mark=e.target.closest('[data-mastery]');if(mark){var id=mark.dataset.mastery;if(mastery.has(id))mastery.delete(id);else mastery.add(id);try{learningStorage().setItem('disease-biology-mastery-v1',JSON.stringify(Array.from(mastery)));}catch(err){}if(window.CourseSync)window.CourseSync.notify({kind:'mastery',key:id,mastered:mastery.has(id)});render(true);return;}
 });
 app.addEventListener('change',function(e){
 if(window.CourseKnowledge&&CourseKnowledge.change(e,state)){render(true);return;}
@@ -331,7 +333,8 @@ if(f==='reciteModule')state.reciteChapter='all';
 render(true);
 });
 app.addEventListener('submit',function(e){if(window.CourseKnowledge&&CourseKnowledge.submit(e,state)){render(true);return;}if(e.target.id==='bankJump'){e.preventDefault();var raw=Number(e.target.elements.question.value);if(Number.isInteger(raw)&&raw>=1&&raw<=bankQueue.length){state.bankIndex=raw-1;render(false);var runner=app.querySelector('.bank-runner');if(runner)runner.scrollIntoView({block:'start'});}return;}if(e.target.id==='materialsSearch'){e.preventDefault();state.xtQuery=e.target.elements.query.value.trim();state.bankPageIndex=1;render(false);return;}if(e.target.id==='globalSearch'){e.preventDefault();var q=e.target.elements.q.value.trim();go('#search?q='+encodeURIComponent(q));}});
-function initCourse(d){if(window.CourseMaterials)window.CourseMaterials.merge(d);if(window.CourseUpdate)window.CourseUpdate.merge(d);data=d;var store=null;try{store=window.localStorage;}catch(e){}quiz=CourseQuiz.create(data,{storage:store});render(false);}
+function createQuiz(){return CourseQuiz.create(data,{storage:learningStorage(),onChange:function(change){if(window.CourseSync)window.CourseSync.notify(change);}});}
+function initCourse(d){if(window.CourseMaterials)window.CourseMaterials.merge(d);if(window.CourseUpdate)window.CourseUpdate.merge(d);data=d;quiz=createQuiz();render(false);if(window.CourseSync)window.CourseSync.start({data:data,onUpdate:function(ownerChanged){if(ownerChanged)quiz=createQuiz();else quiz.reload();readMastery();render(true);}});}
 window.addEventListener('storage',function(e){if(quiz&&e.key===CourseQuiz.storageKey){quiz.reload();if(route().path==='mistakes')render(true);else updateNotebookIndicators();}});
 if(window.COURSE_DATA){initCourse(window.COURSE_DATA);}else fetch('./content.json').then(function(r){if(!r.ok)throw new Error('内容文件读取失败');return r.json();}).then(function(d){initCourse(d);}).catch(function(err){app.innerHTML='<div class="boot"><div class="boot-mark">!</div><p>课程资料暂时无法载入，请刷新页面。</p><small>'+esc(err.message)+'</small></div>';});
 })();
