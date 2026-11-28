@@ -10,7 +10,7 @@ if(!state.knowledgeCell)state.knowledgeCell='cd4';
 if(!state.knowledgeCategory)state.knowledgeCategory='all';
 if(typeof state.knowledgeSearch!=='string')state.knowledgeSearch='';
 }
-function refs(list,course,options){return (list||[]).map(function(r){var file=(course.files||{})[r.source]||r.source;return '<a class="kg-ref" href="'+esc((options.chapterBase||'')+'#chapter/'+r.source)+'" title="'+esc(file)+'">'+esc(file)+' · 第'+esc(r.pages.join('、'))+'页</a>';}).join('');}
+function refs(list,course,options){return (list||[]).map(function(r){var file=(course.files||{})[r.source]||r.source;return '<a class="kg-ref" href="'+esc((options.chapterBase||'')+'#chapter/'+r.source)+'" title="'+esc(file)+'">'+esc(file)+' · 第'+esc(r.pages.join('、'))+'页'+root.SourceYears.source(r.source)+'</a>';}).join('');}
 function expand(c,seen){
 if(!c)return [];seen=seen||[];if(seen.indexOf(c.id)>=0)return [];
 var items=c.inherit?expand(cell(c.inherit),seen.concat(c.id)).slice():[];
