@@ -6,7 +6,7 @@ var quiz=null;
 var previousRoute=null;
 var bankQueue=[];
 var pptFiles=window.PPT_FILES||[];
-var updateLog=[{date:'2026-11-28',title:'资料与题目来源年份',items:['课件和资料按文件名、封面正文核对年份；题目分别标明考试年、资料年或所属年级。','未能确认年份的保留未注明提示；自测题的课件依据不当作考试年份。']},{date:'2026-11-23',title:'学习记录云同步接入',items:['接入课程页面的登录和同步状态，错题本与背诵掌握标记可按账号同步。','保留寄生虫、微生物、资料题去重和逐题作答；旧浏览器记录可手动导入，原记录继续保留。','同步失败时保留本机待传队列，并提示接口部署、登录或云端服务问题。']},{date:'2026-11-19',title:'寄生虫、微生物资料与逐题练习',items:['新增寄生虫学2章、微生物学5章，共7份课件、60节梳理，保留原文件下载和具体页码。','核对23条相关习题；16条考点可对应、5条存疑、2条不完整，恢复原图中可确认的4题选项。','补充11条跨学科习题关联，保留原题号；题库改为一次一道，手动提交后查看解析，答错继续进入错题本。']},{date:'2026-11-11',title:'资料题库合并更新',items:['课程练习题统一合并至资料题库，按题干去重；选项不同的重复题只保留一个版本。','补充题目来源位置、课件核对信息和待核提示，支持搜索与筛选。']},{date:'2026-11-08',title:'学习记录同步接入',items:['新增学习账号与同步状态入口，支持错题本和背诵掌握标记按账号保存。','本机旧记录可手动导入；离线记录保留在本机，联网并登录后继续同步。','支持导出学习记录备份；云端是否已连接请查看页面顶部状态。']},{
+var updateLog=[{date:'2026-11-28',title:'近期更新安排',items:['近期主要维护《疾病的生物学基础》《局部解剖学》题库；其他课程、图谱、切片及影像资料的扩充暂缓，计划寒假再逐步继续。','现有已上线内容继续保留。详细说明见首页的网站更新安排公告。']},{date:'2026-11-28',title:'资料与题目来源年份',items:['课件和资料按文件名、封面正文核对年份；题目分别标明考试年、资料年或所属年级。','未能确认年份的保留未注明提示；自测题的课件依据不当作考试年份。']},{date:'2026-11-23',title:'学习记录云同步接入',items:['接入课程页面的登录和同步状态，错题本与背诵掌握标记可按账号同步。','保留寄生虫、微生物、资料题去重和逐题作答；旧浏览器记录可手动导入，原记录继续保留。','同步失败时保留本机待传队列，并提示接口部署、登录或云端服务问题。']},{date:'2026-11-19',title:'寄生虫、微生物资料与逐题练习',items:['新增寄生虫学2章、微生物学5章，共7份课件、60节梳理，保留原文件下载和具体页码。','核对23条相关习题；16条考点可对应、5条存疑、2条不完整，恢复原图中可确认的4题选项。','补充11条跨学科习题关联，保留原题号；题库改为一次一道，手动提交后查看解析，答错继续进入错题本。']},{date:'2026-11-11',title:'资料题库合并更新',items:['课程练习题统一合并至资料题库，按题干去重；选项不同的重复题只保留一个版本。','补充题目来源位置、课件核对信息和待核提示，支持搜索与筛选。']},{date:'2026-11-08',title:'学习记录同步接入',items:['新增学习账号与同步状态入口，支持错题本和背诵掌握标记按账号保存。','本机旧记录可手动导入；离线记录保留在本机，联网并登录后继续同步。','支持导出学习记录备份；云端是否已连接请查看页面顶部状态。']},{
 date:'2026-11-06',title:'题库与学习功能更新',items:[
 '免疫学练习题去重后收录 283 题，标注题目来源与对应课件；存疑题暂不收录。',
 '整合发病学总论及应激、缺氧、休克、发热、缺血再灌注损伤五个专题，补充课件、题目和背诵卡。',
@@ -92,6 +92,7 @@ navItem('module/parasitology','layers','寄生虫学',r.path==='module/parasitol
 '<div class="top-actions"><form class="search-form" id="globalSearch">'+icon('search')+'<input aria-label="搜索知识点" name="q" placeholder="搜索知识点、题目..." autocomplete="off"></form><div class="avatar" title="班级学习站">学</div></div></header>'+
 '<main class="container">'+content+'<footer class="site-footer">《疾病的生物学基础》班级学习站 · 资料依课件整理，页码指幻灯片顺序。考试回忆并非正式试卷。<br>免疫学按幻灯片序号标注，发病学按PDF页码并列幻灯片序号。其余模块随课程进度补充。</footer></main></div></div>';
 }
+function maintenanceNotice(){return "<details class=\"maintenance-notice\"><summary><span class=\"maintenance-title\">网站更新安排</span><span class=\"maintenance-brief\">近期主要维护病生与局解题库，其他资料扩充暂缓</span><time datetime=\"2026-11-28\">2026.11.28</time></summary><div class=\"maintenance-body\"><p>近期进入期末复习阶段，我还需要兼顾课程、实验等安排。图谱、切片、影像等资料的核对和网站开发工作量较大，工具使用额度限制也影响了持续整理的效率，因此决定暂缓网站的大规模更新。</p><p>接下来主要维护和补充《疾病的生物学基础》《局部解剖学》的题库；其他课程、图谱、切片及影像资料的扩充暂时暂停，计划寒假有时间后再逐步继续。现有已上线内容继续保留，已经搜集和处理的资料也会保存。</p><p>更新节奏会优先兼顾学业安排和内容准确性，感谢大家理解。</p></div></details>";}
 function home(){
 var cards=[
 {href:'map',icon:'☷',title:'思维导图',desc:'从整门课进入，沿着章节与机制线索梳理知识。'},
@@ -99,7 +100,7 @@ var cards=[
 {href:'recite',icon:'▣',title:'问答题背诵',desc:'遮住答案先回忆，再按来源页码查缺补漏。'},
 {href:'ppt',icon:'▧',title:'课件 PPT',desc:'按授课顺序找到原始课件，下载后查看。'}
 ];
-return '<section class="hero"><div class="hero-copy"><div class="eyebrow">DISEASE BIOLOGY · COURSE ATLAS</div><h1>疾病的生物学基础</h1><p>免疫学、发病学及现有寄生虫与微生物课件按模块整理，练习题和考试回忆保留来源与核对状态。通过知识梳理、练习和错题复习串起学习进度。</p><div class="hero-actions"><a class="btn btn-primary" href="#map">打开思维导图 <span>↗</span></a><a class="btn btn-secondary" href="#module/immunology">开始学免疫</a></div></div><div class="hero-art"><div class="orbit"><div class="orbit-core">疾病的<br>生物学基础</div><span class="orbit-node a">知识结构</span><span class="orbit-node b">考点定位</span><span class="orbit-node c">机制串联</span></div><div class="hero-small">LEARN · CONNECT · RECALL</div></div></section>'+
+return maintenanceNotice()+'<section class="hero"><div class="hero-copy"><div class="eyebrow">DISEASE BIOLOGY · COURSE ATLAS</div><h1>疾病的生物学基础</h1><p>免疫学、发病学及现有寄生虫与微生物课件按模块整理，练习题和考试回忆保留来源与核对状态。通过知识梳理、练习和错题复习串起学习进度。</p><div class="hero-actions"><a class="btn btn-primary" href="#map">打开思维导图 <span>↗</span></a><a class="btn btn-secondary" href="#module/immunology">开始学免疫</a></div></div><div class="hero-art"><div class="orbit"><div class="orbit-core">疾病的<br>生物学基础</div><span class="orbit-node a">知识结构</span><span class="orbit-node b">考点定位</span><span class="orbit-node c">机制串联</span></div><div class="hero-small">LEARN · CONNECT · RECALL</div></div></section>'+
 '<div class="section-heading"><div><div class="eyebrow">CHOOSE YOUR PATH</div><h2>从这里开始</h2><p>导图、知识梳理、练习和背诵，按学习需要进入。</p></div></div>'+
 '<div class="gateway-grid">'+cards.map(function(c){return '<a class="gateway" href="#'+c.href+'"><span class="gate-icon">'+c.icon+'</span><span class="arrow">↗</span><h3>'+c.title+'</h3><p>'+c.desc+'</p></a>';}).join('')+'</div>'+
 '<a class="kg-home-banner" href="#knowledge"><div><span class="eyebrow">细胞与分子</span><strong>知识点梳理</strong><p>CD4 T、CD8 T、B细胞…按细胞找分子，按分子查作用。</p></div><span class="kg-home-action">打开免疫学梳理 →</span></a>'+
