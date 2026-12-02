@@ -18,7 +18,7 @@ function draw(){var el=box();if(!el)return;
  (user?'<button type="button" data-cloud-action="sync"'+(busy||!config.endpoint?' disabled':'')+'>立即同步</button>':'')+
  '<button type="button" data-cloud-action="login">'+(user?'重新登录':'登录并同步')+'</button>'+
  (user&&count?'<button type="button" data-cloud-action="import" title="只补充云端缺少的记录，保留原记录">导入本机旧记录（'+count+'）</button>':'')+
- '<button type="button" data-cloud-action="export">导出备份</button><a href="'+esc(config.portalUrl||'/course-atlas/')+'">课程总入口 ↗</a></div></div>';
+ '<button type="button" data-cloud-action="export">导出备份</button><a href="'+esc(root.StudyLinks&&root.StudyLinks.url('portal')||config.portalUrl||'/course-atlas/')+'">课程总入口 ↗</a></div></div>';
  if(document.body){document.body.classList.add('has-cloud-sync');document.documentElement.style.setProperty('--cloud-sync-height',el.offsetHeight+'px');}
 }
 function compact(item){var out={};['key','id','source','fingerprint','status','wrongCount','attemptCount','createdAt','lastWrongAt','lastReviewAt','lastSelected','lastResult','manual'].forEach(function(k){if(item[k]!==undefined)out[k]=item[k];});
