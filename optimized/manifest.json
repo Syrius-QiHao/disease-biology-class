@@ -1,0 +1,78 @@
+{
+  "version": "20261201-p2",
+  "generator": "Pillow WebP; original files preserved",
+  "images": [
+    {
+      "repo": "disease-biology-class",
+      "original": "assets/1000013909_期中回忆1.jpg",
+      "sha256": "979de37e68ae611dcb35db4365b66ec8452754a7bfe3d0a5e90b3395b50f1efa",
+      "bytes": 252713,
+      "width": 1086,
+      "height": 1536,
+      "variants": {
+        "thumb": {
+          "path": "optimized/assets/1000013909_期中回忆1.jpg.thumb.webp",
+          "bytes": 29570,
+          "width": 339,
+          "height": 480,
+          "quality": 88
+        },
+        "preview": {
+          "path": "optimized/assets/1000013909_期中回忆1.jpg.preview.webp",
+          "bytes": 133494,
+          "width": 990,
+          "height": 1400,
+          "quality": 86
+        }
+      }
+    },
+    {
+      "repo": "disease-biology-class",
+      "original": "assets/1000013910_期中回忆2.jpg",
+      "sha256": "dddf97bf07f7cdc7ed91f01bd32118639739290a6b302d927032ec9c70c4a117",
+      "bytes": 199185,
+      "width": 1086,
+      "height": 1536,
+      "variants": {
+        "thumb": {
+          "path": "optimized/assets/1000013910_期中回忆2.jpg.thumb.webp",
+          "bytes": 22616,
+          "width": 339,
+          "height": 480,
+          "quality": 88
+        },
+        "preview": {
+          "path": "optimized/assets/1000013910_期中回忆2.jpg.preview.webp",
+          "bytes": 105734,
+          "width": 990,
+          "height": 1400,
+          "quality": 86
+        }
+      }
+    },
+    {
+      "repo": "disease-biology-class",
+      "original": "assets/1000013911_23疾病回忆.jpg",
+      "sha256": "d0da772bcd13907ef3d8ceb210df0c4b5202cf5e8d830ea4dc9ae85fe4ebcbc3",
+      "bytes": 230176,
+      "width": 981,
+      "height": 1536,
+      "variants": {
+        "thumb": {
+          "path": "optimized/assets/1000013911_23疾病回忆.jpg.thumb.webp",
+          "bytes": 16834,
+          "width": 307,
+          "height": 480,
+          "quality": 88
+        },
+        "preview": {
+          "path": "optimized/assets/1000013911_23疾病回忆.jpg.preview.webp",
+          "bytes": 92762,
+          "width": 894,
+          "height": 1400,
+          "quality": 86
+        }
+      }
+    }
+  ]
+}

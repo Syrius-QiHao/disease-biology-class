@@ -1,12 +1,99 @@
+/* Generated performance runtime; source: course-atlas/shared */
+window.StudyBuildVersion="20261205-library-v1-8b44f1d7d8ea";
+window.STUDY_SITES={"portal":{"folder":"course-atlas","name":"温医大整合课程","url":"https://syrius-qihao.github.io/course-atlas/","local":false,"published":true,"status":"ready"},"disease-biology":{"folder":"disease-biology-class","name":"疾病的生物学基础","url":"https://syrius-qihao.github.io/disease-biology-class/","local":false,"published":true,"status":"ready"},"urinary-system":{"folder":"urinary-system-class","name":"泌尿系统","url":"https://syrius-qihao.github.io/urinary-system-class/","local":false,"availabilityConfirmedBy":"user on 2026-11-25","published":false,"status":"planned"},"immune-system-diseases":{"folder":"immune-system-class","name":"免疫系统","url":"https://syrius-qihao.github.io/immune-system-class/","local":false,"availabilityConfirmedBy":"user on 2026-11-25","published":false,"status":"planned"},"cardiovascular-system":{"folder":"cardiovascular-system-class","name":"心血管系统","url":"https://syrius-qihao.github.io/cardiovascular-system-class/","local":false,"availabilityConfirmedBy":"user on 2026-11-25","published":true,"status":"framework"},"hematology":{"folder":"hematology-class","name":"血液系统","url":"https://syrius-qihao.github.io/hematology-class/","local":false,"availabilityConfirmedBy":"user on 2026-11-25","published":false,"status":"planned"},"atlas":{"folder":"medical-atlas","name":"医学图谱","url":"https://syrius-qihao.github.io/medical-atlas/","local":true,"availabilityConfirmedBy":"user on 2026-11-25","published":true,"status":"ready"},"regional-anatomy":{"folder":"regional-anatomy-class","name":"局部解剖学整合课程","url":"https://syrius-qihao.github.io/regional-anatomy-class/","local":true,"published":true,"status":"ready"}};
+
+(function(){'use strict';const defs=window.STUDY_SITES;const local=location.protocol==='file:'||['127.0.0.1','localhost','::1'].includes(location.hostname);function url(key,hash){const d=defs[key];if(!d||d.status==='planned')return '';let value='';if(local&&d.local)value=new URL('../'+d.folder+'/index.html',location.href).href;else if(d.published&&d.url)value=d.url;if(!value)return '';try{const u=new URL(value);if(!['https:','http:','file:'].includes(u.protocol)||u.username||u.password)return '';if(hash)u.hash=hash;return u.href;}catch{return '';}}window.StudyLinks={url,local,courseUrl:function(course,hash){return url(course.siteKey||course.id,hash);}};})();
+
+(() => {
+  'use strict';
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const target = () => document.querySelector('#main, #app');
+  function fail(message = '页面资料暂时无法载入。请重试，或返回课程首页。') {
+    const el = target();
+    if (el) el.innerHTML = `<section class="content-panel load-error" role="alert"><h1>暂时无法打开内容</h1><p>${escape(message)}</p><button type="button" class="button" data-reload-page>重试</button> <a class="button" href="#home">返回首页</a></section>`;
+  }
+  function params(raw) {
+    const result = new URLSearchParams(raw);
+    for (const key of ['page', 'image', 'paragraph']) {
+      if (result.has(key) && !/^[1-9]\d{0,6}$/.test(result.get(key))) result.delete(key);
+    }
+    return result;
+  }
+  function page(value, first, last) {
+    const n = Number(value);
+    return Math.min(last, Math.max(first, Number.isSafeInteger(n) ? n : first));
+  }
+  // Availability remains explicit when the optional provenance UI fails to load.
+  window.SourceYears ||= {source:()=>'',question:()=>'',citation:()=>'',label:()=> '年份信息暂不可用'};
+  function parseRoute(hash, defaultPage='home') {
+    const raw=String(hash||'').replace(/^#/,'')||defaultPage, parts=raw.split('?');let tokens;
+    try { tokens=parts[0].split('/').map(decodeURIComponent); } catch { tokens=['missing']; }
+    if(raw.length>8192)tokens=['missing'];
+    return {name:tokens[0]||defaultPage,id:tokens[1]||'',path:tokens.join('/')||defaultPage,params:params(parts.slice(1).join('?'))};
+  }
+  window.StudyRuntime = {fail, params, page, escape, parseRoute};
+  document.addEventListener('DOMContentLoaded',()=>{if(!window.StudyBooted)fail('必要脚本未载入，请重试。');});
+  const base = new URL('./', location.href);
+  function variant(original, size = 'preview') {
+    try {
+      const url = new URL(original, location.href);
+      if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return original;
+      const path = decodeURIComponent(url.pathname.slice(base.pathname.length));
+      if (!/^(?:images|netter|study-images|assets)\/.+\.(?:jpe?g|png)$/i.test(path)) return original;
+      return new URL('optimized/' + path + (size === 'thumb' ? '.thumb.webp' : '.preview.webp'), base).href + '?v=20261201-p2';
+    } catch { return original; }
+  }
+  function image(original, options = {}) {
+    const src = variant(original, options.size);
+    const dimensions = options.width && options.height ? ` width="${Number(options.width)}" height="${Number(options.height)}"` : '';
+    return `<img src="${escape(src)}" data-medical-image data-original="${escape(original)}" data-preview="${escape(src)}" data-loading="true" alt="${escape(options.alt || '医学图片')}"${dimensions} loading="${options.eager ? 'eager' : 'lazy'}" decoding="async"${options.className ? ` class="${escape(options.className)}"` : ''}>`;
+  }
+  window.StudyMedia = {variant, image};
+  document.addEventListener('load', event => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    img.removeAttribute('data-loading');
+    if (img._mediaStatus) { img._mediaStatus.remove(); img._mediaStatus = null; }
+  }, true);
+  document.addEventListener('error', event => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || !img.matches('[data-medical-image]') || img._mediaStatus) return;
+    img.hidden = true;
+    const status = document.createElement('span');
+    status.className = 'media-error'; status.setAttribute('role', 'status');
+    status.append(document.createTextNode('图片暂时无法加载。 '));
+    const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'button'; retry.textContent = '重试图片';
+    retry.addEventListener('click', () => {
+      status.remove(); img._mediaStatus = null; img.hidden = false;
+      const url = new URL(img.dataset.preview || img.dataset.original, location.href); url.searchParams.set('retry', Date.now()); img.src = url.href;
+    });
+    status.append(retry);
+    const original = document.createElement('a'); original.href = img.dataset.original; original.target = '_blank'; original.rel = 'noopener noreferrer'; original.textContent = ' 查看高清原图'; status.append(original);
+    (img.closest('button, a') || img).insertAdjacentElement('afterend', status); img._mediaStatus = status;
+  }, true);
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-reload-page]')) location.reload();
+    const button = event.target.closest('[data-load-original]');
+    if (!button) return;
+    const img = document.querySelector('#info-dialog img[data-medical-image]');
+    if (img) { img.hidden = false; img.src = img.dataset.original; button.disabled = true; button.textContent = '已载入高清原图'; }
+  });
+})();
+
+/* End generated performance runtime. */
 (function(){
 'use strict';
+window.StudyBooted=true;
+if(!window.StudyRuntime){document.querySelector('#main,#app').innerHTML='<section role="alert"><h1>必要脚本未载入</h1><p>请检查网络后刷新页面。</p><a href="">重新打开</a></section>';return;}
+
 var Years=window.SourceYears;
+var Library=window.MedicalLibrary;
 var data=null;
 var quiz=null;
 var previousRoute=null;
 var bankQueue=[];
 var pptFiles=window.PPT_FILES||[];
-var updateLog=[{date:'2026-11-28',title:'近期更新安排',items:['近期主要维护《疾病的生物学基础》《局部解剖学》题库；其他课程、图谱、切片及影像资料的扩充暂缓，计划寒假再逐步继续。','现有已上线内容继续保留。详细说明见首页的网站更新安排公告。']},{date:'2026-11-28',title:'资料与题目来源年份',items:['课件和资料按文件名、封面正文核对年份；题目分别标明考试年、资料年或所属年级。','未能确认年份的保留未注明提示；自测题的课件依据不当作考试年份。']},{date:'2026-11-23',title:'学习记录云同步接入',items:['接入课程页面的登录和同步状态，错题本与背诵掌握标记可按账号同步。','保留寄生虫、微生物、资料题去重和逐题作答；旧浏览器记录可手动导入，原记录继续保留。','同步失败时保留本机待传队列，并提示接口部署、登录或云端服务问题。']},{date:'2026-11-19',title:'寄生虫、微生物资料与逐题练习',items:['新增寄生虫学2章、微生物学5章，共7份课件、60节梳理，保留原文件下载和具体页码。','核对23条相关习题；16条考点可对应、5条存疑、2条不完整，恢复原图中可确认的4题选项。','补充11条跨学科习题关联，保留原题号；题库改为一次一道，手动提交后查看解析，答错继续进入错题本。']},{date:'2026-11-11',title:'资料题库合并更新',items:['课程练习题统一合并至资料题库，按题干去重；选项不同的重复题只保留一个版本。','补充题目来源位置、课件核对信息和待核提示，支持搜索与筛选。']},{date:'2026-11-08',title:'学习记录同步接入',items:['新增学习账号与同步状态入口，支持错题本和背诵掌握标记按账号保存。','本机旧记录可手动导入；离线记录保留在本机，联网并登录后继续同步。','支持导出学习记录备份；云端是否已连接请查看页面顶部状态。']},{
+var updateLog=[{date:'2026-12-05',title:'分类、关联与复习功能完善',items:['原始资料调整为外部共享入口，来源年份与页码保留。','题库增加标准题型与系统、疾病、知识点关联筛选；存疑答案不自动判分。','背诵整合名词解释和简答题，增加收藏、关键词提纲和掌握状态筛选。']},{date:'2026-11-28',title:'近期更新安排',items:['近期主要维护《疾病的生物学基础》《局部解剖学》题库；其他课程、图谱、切片及影像资料的扩充暂缓，计划寒假再逐步继续。','现有已上线内容继续保留。详细说明见首页的网站更新安排公告。']},{date:'2026-11-28',title:'资料与题目来源年份',items:['课件和资料按文件名、封面正文核对年份；题目分别标明考试年、资料年或所属年级。','未能确认年份的保留未注明提示；自测题的课件依据不当作考试年份。']},{date:'2026-11-23',title:'学习记录云同步接入',items:['接入课程页面的登录和同步状态，错题本与背诵掌握标记可按账号同步。','保留寄生虫、微生物、资料题去重和逐题作答；旧浏览器记录可手动导入，原记录继续保留。','同步失败时保留本机待传队列，并提示接口部署、登录或云端服务问题。']},{date:'2026-11-19',title:'寄生虫、微生物资料与逐题练习',items:['新增寄生虫学2章、微生物学5章，共7份课件、60节梳理，保留原文件下载和具体页码。','核对23条相关习题；16条考点可对应、5条存疑、2条不完整，恢复原图中可确认的4题选项。','补充11条跨学科习题关联，保留原题号；题库改为一次一道，手动提交后查看解析，答错继续进入错题本。']},{date:'2026-11-11',title:'资料题库合并更新',items:['课程练习题统一合并至资料题库，按题干去重；选项不同的重复题只保留一个版本。','补充题目来源位置、课件核对信息和待核提示，支持搜索与筛选。']},{date:'2026-11-08',title:'学习记录同步接入',items:['新增学习账号与同步状态入口，支持错题本和背诵掌握标记按账号保存。','本机旧记录可手动导入；离线记录保留在本机，联网并登录后继续同步。','支持导出学习记录备份；云端是否已连接请查看页面顶部状态。']},{
 date:'2026-11-06',title:'题库与学习功能更新',items:[
 '免疫学练习题去重后收录 283 题，标注题目来源与对应课件；存疑题暂不收录。',
 '整合发病学总论及应激、缺氧、休克、发热、缺血再灌注损伤五个专题，补充课件、题目和背诵卡。',
@@ -14,7 +101,7 @@ date:'2026-11-06',title:'题库与学习功能更新',items:[
 '选择题支持选好后手动提交，显示对错与解析；答错自动加入错题本，方便回头复习。',
 '首页移除三个统计卡片，新增更新日志，方便查看网站变化。'
 ]}];
-var state={xtSection:'all',xtStatus:'all',xtQuery:'',xtPage:1,bankTab:'practice',bankChapter:'all',bankType:'all',bankTopic:'all',bankSource:'all',bankPageIndex:1,reciteChapter:'all',mapModule:'immunology',bankModule:'immunology',reciteModule:'immunology',pptModule:'immunology',mistakeModule:'all',mistakeType:'all',mistakeStatus:'pending'};
+var state={xtSection:'all',xtStatus:'all',xtQuery:'',xtPage:1,bankTab:'practice',bankChapter:'all',bankType:'all',bankTopic:'all',bankSource:'all',bankPageIndex:1,reciteChapter:'all',mapModule:'immunology',bankModule:'immunology',reciteModule:'immunology',pptModule:'immunology',mistakeModule:'all',mistakeType:'all',mistakeStatus:'pending',bankSystem:'all',bankDisease:'all',bankKnowledge:'all',reciteType:'all',reciteStatus:'all',reciteFavorite:'all',knowledgeScope:'immune',knowledgeModule:'immunology',knowledgeChapter:'all'};
 var mastery=new Set();
 function learningStorage(){try{return window.CourseSync?window.CourseSync.storage:window.localStorage;}catch(e){return null;}}
 function readMastery(){try{var store=learningStorage();mastery=new Set(JSON.parse(store&&store.getItem('disease-biology-mastery-v1')||'[]'));}catch(e){mastery=new Set();}}
@@ -36,7 +123,7 @@ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>'
 };
 return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||paths.home)+'</svg>';
 }
-function route(){if(location.hash==='#xuexitong'){state.bankTab='legacy';state.bankModule='immunology';location.hash='#bank';}var r=decodeURIComponent((location.hash||'#home').slice(1));var p=r.split('?');return {path:p[0]||'home',query:new URLSearchParams(p[1]||'')};}
+function route(){if(location.hash==='#xuexitong'){state.bankTab='legacy';state.bankModule='immunology';location.hash='#bank';}var parsed=window.StudyRuntime.parseRoute(location.hash,'home');return {path:parsed.path,query:parsed.params};}
 function go(hash){location.hash=hash;}
 function chapter(id){return allChapters().find(function(c){return c.id===id;});}
 
@@ -46,7 +133,7 @@ function courseRefsText(refs){return (refs||[]).map(function(r){return r.file+'�
 function courseQuestionButton(q,source,text){return '<a class="link" href="#bank" data-bank-module="'+esc(q.module||'immunology')+'" data-bank-tab="'+source+'" data-bank-question="'+esc(q.id)+'">'+esc(text||q.prompt||q.stem)+'</a>';}
 function supplementalModule(m){
  var chapters=moduleChapters(m.id),number=m.id==='parasitology'?'03':'04';
- return '<div class="module-hero"><div><div class="eyebrow">MODULE '+number+' · 现有资料已整理</div><h1>'+esc(m.name)+'</h1><p>'+esc(m.description)+'</p></div><div class="module-number">'+number+'</div></div><div class="quick-links"><a href="#map" data-open-module="map" data-open-value="'+m.id+'">章节导图</a><a href="#ppt" data-open-module="ppt" data-open-value="'+m.id+'">下载原始课件</a><a href="#bank" data-bank-module="'+m.id+'" data-bank-tab="practice">考点自测</a><a href="#bank" data-bank-module="'+m.id+'" data-bank-tab="recall">考试回忆</a></div><div class="subtle-alert">按实际收到的课件顺序整理。PDF采用文件实际页码，PPTX采用幻灯片序号。存疑习题保留核对说明，题干或选项不全时不自动判分。</div><div class="chapter-grid">'+chapters.map(function(c){return '<a class="chapter-card" href="#chapter/'+c.id+'"><small>CHAPTER '+String(c.number).padStart(2,'0')+'</small><h3>'+esc(c.title)+'</h3><p>'+esc(c.topics[0].body)+'</p><div class="foot">'+c.topics.length+' 节 · '+c.pages+(c.filename.endsWith('.pdf')?' 页 PDF':' 张幻灯片')+'<br>'+esc(c.filename)+'</div></a>';}).join('')+'</div>';
+ return '<div class="module-hero"><div><div class="eyebrow">MODULE '+number+' · 现有资料已整理</div><h1>'+esc(m.name)+'</h1><p>'+esc(m.description)+'</p></div><div class="module-number">'+number+'</div></div><div class="quick-links"><a href="#map" data-open-module="map" data-open-value="'+m.id+'">章节导图</a><a href="#ppt" data-open-module="ppt" data-open-value="'+m.id+'">共享资料入口</a><a href="#bank" data-bank-module="'+m.id+'" data-bank-tab="practice">考点自测</a><a href="#bank" data-bank-module="'+m.id+'" data-bank-tab="recall">考试回忆</a></div><div class="subtle-alert">按实际收到的课件顺序整理。PDF采用文件实际页码，PPTX采用幻灯片序号。存疑习题保留核对说明，题干或选项不全时不自动判分。</div><div class="chapter-grid">'+chapters.map(function(c){return '<a class="chapter-card" href="#chapter/'+c.id+'"><small>CHAPTER '+String(c.number).padStart(2,'0')+'</small><h3>'+esc(c.title)+'</h3><p>'+esc(c.topics[0].body)+'</p><div class="foot">'+c.topics.length+' 节 · '+c.pages+(c.filename.endsWith('.pdf')?' 页 PDF':' 张幻灯片')+'<br>'+esc(c.filename)+'</div></a>';}).join('')+'</div>';
 }
 function chapterCourseExtras(c){
  if(!c.crossLinks)return '';
@@ -68,7 +155,7 @@ function selected(v,target){return v===target?' selected':'';}
 function navItem(href,name,label,active){return '<a class="nav-item'+(active?' active':'')+'" href="#'+href+'">'+icon(name)+'<span>'+label+'</span></a>';}
 function shell(content,r){
 var key=r.path.split('/')[0];
-var crumbs={home:'课程首页',map:'思维导图',bank:'题库',xuexitong:'课程练习资料',recite:'问答背诵',ppt:'课件 PPT',knowledge:'知识点梳理',mistakes:'错题本',module:'课程模块',chapter:'章节学习',search:'搜索结果'};
+var crumbs={home:'课程首页',map:'思维导图',bank:'题库',xuexitong:'课程练习资料',recite:'问答背诵',ppt:'共享资料',diseases:'系统疾病',knowledge:'知识点梳理',mistakes:'错题本',module:'课程模块',chapter:'章节学习',search:'搜索结果'};
 var crumb=crumbs[key]||'课程首页';
 if(key==='module'){var m=module(r.path.split('/')[1]);if(m)crumb=m.name;}
 if(key==='chapter'){var c=chapter(r.path.split('/')[1]);if(c)crumb=c.title;}
@@ -82,7 +169,8 @@ navItem('knowledge','layers','知识点梳理',key==='knowledge')+
 navItem('bank','bank','题库',key==='bank')+
 navItem('mistakes','notebook','错题本',key==='mistakes')+
 navItem('recite','recite','问答背诵',key==='recite')+
-navItem('ppt','slides','课件 PPT',key==='ppt')+
+navItem('diseases','layers','系统疾病',key==='diseases')+
+navItem('ppt','slides','共享资料',key==='ppt')+
 '<div class="nav-label">课程模块</div>'+
 navItem('module/immunology','layers','免疫学',r.path==='module/immunology'||key==='chapter')+
 navItem('module/pathogenesis','layers','发病学',r.path==='module/pathogenesis')+
@@ -98,7 +186,7 @@ var cards=[
 {href:'map',icon:'☷',title:'思维导图',desc:'从整门课进入，沿着章节与机制线索梳理知识。'},
 {href:'bank',icon:'▤',title:'题库',desc:'按模块、题源和题型查找课件自测、考试回忆与旧资料核对题。'},
 {href:'recite',icon:'▣',title:'问答题背诵',desc:'遮住答案先回忆，再按来源页码查缺补漏。'},
-{href:'ppt',icon:'▧',title:'课件 PPT',desc:'按授课顺序找到原始课件，下载后查看。'}
+{href:'ppt',icon:'▧',title:'共享资料',desc:'原始资料由独立共享网盘保存，站内保留来源索引。'}
 ];
 return maintenanceNotice()+'<section class="hero"><div class="hero-copy"><div class="eyebrow">DISEASE BIOLOGY · COURSE ATLAS</div><h1>疾病的生物学基础</h1><p>免疫学、发病学及现有寄生虫与微生物课件按模块整理，练习题和考试回忆保留来源与核对状态。通过知识梳理、练习和错题复习串起学习进度。</p><div class="hero-actions"><a class="btn btn-primary" href="#map">打开思维导图 <span>↗</span></a><a class="btn btn-secondary" href="#module/immunology">开始学免疫</a></div></div><div class="hero-art"><div class="orbit"><div class="orbit-core">疾病的<br>生物学基础</div><span class="orbit-node a">知识结构</span><span class="orbit-node b">考点定位</span><span class="orbit-node c">机制串联</span></div><div class="hero-small">LEARN · CONNECT · RECALL</div></div></section>'+
 '<div class="section-heading"><div><div class="eyebrow">CHOOSE YOUR PATH</div><h2>从这里开始</h2><p>导图、知识梳理、练习和背诵，按学习需要进入。</p></div></div>'+
@@ -116,7 +204,7 @@ function modulePage(id){
 var m=module(id);if(!m)return notFound();
 if(moduleChapters(id).length&&id!=='immunology'&&id!=='pathogenesis')return supplementalModule(m);
 if(id==='pathogenesis'){
-return '<div class="module-hero"><div><div class="eyebrow">MODULE 02 · 五专题已学完</div><h1>发病学</h1><p>总论加应激、缺氧、休克、发热、缺血再灌注损伤。按PDF页码回看知识点，再到题库和背诵卡复习。</p></div><div class="module-number">02</div></div><div class="quick-links"><a href="#bank" data-bank-module="pathogenesis" data-bank-tab="legacy">进入发病学题库 ↗</a><a href="#ppt" data-open-module="ppt" data-open-value="pathogenesis">六份PDF课件 ↗</a><a href="#recite" data-open-module="recite" data-open-value="pathogenesis">问答背诵 ↗</a><a href="#map" data-open-module="map" data-open-value="pathogenesis">专题导图 ↗</a></div><div class="chapter-grid">'+(data.pathogenesisChapters||[]).map(function(c){var n=(data.legacy||[]).filter(function(q){return q.chapter===c.id;}).length;return '<a class="chapter-card" href="#chapter/'+c.id+'"><small>CHAPTER '+String(c.number).padStart(2,'0')+'</small><h3>'+esc(c.title)+'</h3><p>'+esc(c.topics[0].body)+'</p><div class="foot">'+c.topics.length+' 节 · 资料题 '+n+' 条 · '+esc(c.filename)+'</div></a>';}).join('')+'</div>';
+return '<div class="module-hero"><div><div class="eyebrow">MODULE 02 · 五专题已学完</div><h1>发病学</h1><p>总论加应激、缺氧、休克、发热、缺血再灌注损伤。按PDF页码回看知识点，再到题库和背诵卡复习。</p></div><div class="module-number">02</div></div><div class="quick-links"><a href="#bank" data-bank-module="pathogenesis" data-bank-tab="legacy">进入发病学题库 ↗</a><a href="#ppt" data-open-module="ppt" data-open-value="pathogenesis">共享资料入口 ↗</a><a href="#recite" data-open-module="recite" data-open-value="pathogenesis">问答背诵 ↗</a><a href="#map" data-open-module="map" data-open-value="pathogenesis">专题导图 ↗</a></div><div class="chapter-grid">'+(data.pathogenesisChapters||[]).map(function(c){var n=(data.legacy||[]).filter(function(q){return q.chapter===c.id;}).length;return '<a class="chapter-card" href="#chapter/'+c.id+'"><small>CHAPTER '+String(c.number).padStart(2,'0')+'</small><h3>'+esc(c.title)+'</h3><p>'+esc(c.topics[0].body)+'</p><div class="foot">'+c.topics.length+' 节 · 资料题 '+n+' 条 · '+esc(c.filename)+'</div></a>';}).join('')+'</div>';
 }
 if(id!=='immunology'){
 var nRecall=data.recall.filter(function(q){return q.module===id;}).length;
@@ -130,12 +218,7 @@ return '<div class="module-hero"><div><div class="eyebrow">MODULE 01 · 已整�
 '<div class="chapter-grid">'+data.chapters.map(function(c){return '<a class="chapter-card" href="#chapter/'+c.id+'"><small>CHAPTER '+String(c.number).padStart(2,'0')+'</small><h3>'+esc(c.title)+'</h3><p>'+esc(clean(c.topics[0]?c.topics[0].body:''))+'</p><div class="foot">'+esc(c.filename)+' · '+c.topics.length+' 节</div></a>';}).join('')+'</div>';
 }
 
-function pptPage(){
-var m=module(state.pptModule)||data.modules[0],files=m.id==='pathogenesis'?(data.pathogenesisFiles||[]):m.id==='immunology'?pptFiles:(data.supplementalFiles||[]).filter(function(p){var c=chapter(p.chapter);return c&&c.module===m.id;});
-var head='<div class="page-head"><div><div class="eyebrow">COURSE SLIDES</div><h1>课程课件</h1><p>按模块和课件顺序查找，保留原文件下载。</p></div>'+moduleSelect('ppt')+'</div>';
-if(!files.length)return head+'<div class="placeholder"><div class="big">'+esc(m.name)+' · 课件待补</div><p>随课程进度补充，当前不视为已学完。</p></div>';
-return head+'<div class="subtle-alert">'+(m.id==='pathogenesis'?'发病学六份PDF已收录。每页一般排两张幻灯片，笔记同时列PDF页码；缺氧最后一页单张。':m.id==='immunology'?'免疫学保留原PPT文件；课件页码按幻灯片顺序。':'现有课件已按文件顺序收录。PDF页码指实际文件页码，PPTX页码指幻灯片序号；点击下载原文件查看。')+'</div><div class="ppt-grid">'+files.map(function(p,i){var c=chapter(p.chapter);return '<article class="ppt-card"><div class="ppt-card-top"><span class="ppt-index">'+String(i+1).padStart(2,'0')+' / '+files.length+'</span><span class="ppt-format">'+esc(p.name.split('.').pop().toUpperCase())+'</span></div><h2>'+esc(c?c.title:'补充课件')+(p.variant?' <small>'+esc(p.variant)+'</small>':'')+'</h2><p class="ppt-filename">'+esc(p.name)+'</p>'+Years.source(p.name)+'<div class="ppt-card-bottom"><span>'+esc(p.mb)+' MB · '+(p.pageOnly?p.pdfPages+'页PDF':(p.pdfPages?p.pdfPages+'页PDF / ':'')+p.slideCount+'张幻灯片')+'</span><div><a class="ppt-note" href="#chapter/'+p.chapter+'">查看笔记 ↗</a><a class="ppt-open" href="./ppt/'+(p.folder||'')+encodeURIComponent(p.name)+'" download>下载原文件 ↓</a></div></div></article>';}).join('')+'</div>';
-}
+function pptPage(){return Library.resourcesPage();}
 function mapPage(){
 var m=module(state.mapModule)||data.modules[0];
 var select='<select class="filter-select" data-filter="mapModule" aria-label="选择模块">'+data.modules.map(function(x){return '<option value="'+x.id+'"'+selected(x.id,state.mapModule)+'>'+esc(x.name)+' · '+x.status+'</option>';}).join('')+'</select>';
@@ -147,16 +230,23 @@ return head+'<div class="map-board"><div class="map-root">免疫学<br><small st
 '<div class="map-notes"><div class="note"><strong>主线 01 · 抗原怎样被识别？</strong><p>抗原表位 → MHC 呈递 → TCR/BCR 识别 → 双信号活化。点击相关章节查看每一步。</p></div><div class="note"><strong>主线 02 · 应答何时造成疾病？</strong><p>抗体、补体和 T 细胞执行效应，也可能形成超敏反应；免疫耐受负责约束自身反应。</p></div></div>';
 }
 function placeholderFor(m){return '<div class="placeholder"><div class="eyebrow">'+esc(m.status)+'</div><div class="big">'+esc(m.name)+' · '+(m.status==='学习中'?'资料待补':'未完待续')+'</div><p>'+esc(m.description)+'</p>'+(m.topics.length?'<div class="pill-row">'+m.topics.map(function(t){return '<span class="pill">'+esc(t)+'</span>';}).join('')+'</div>':'')+'<a class="link" href="#module/'+m.id+'">查看模块状态 →</a></div>';}
+function knowledgePage(){
+ var tabs='<div class="ml-tabs"><button class="button tiny-btn" data-knowledge-scope="chapters" aria-pressed="'+(state.knowledgeScope==='chapters')+'">按学科与章节</button><button class="button tiny-btn" data-knowledge-scope="immune" aria-pressed="'+(state.knowledgeScope==='immune')+'">免疫细胞与分子</button></div>';
+ if(state.knowledgeScope==='immune')return tabs+(window.CourseKnowledge?CourseKnowledge.render(state,data):'<p>免疫知识正在载入。</p>');
+ var chapters=moduleChapters(state.knowledgeModule),current=chapters.find(function(c){return c.id===state.knowledgeChapter;})||chapters[0];
+ var controls='<div class="filters"><label>学科<select class="filter-select" data-filter="knowledgeModule">'+data.modules.map(function(m){return '<option value="'+m.id+'"'+selected(m.id,state.knowledgeModule)+'>'+esc(m.name)+'</option>';}).join('')+'</select></label><label>章节<select class="filter-select" data-filter="knowledgeChapter">'+chapters.map(function(c){return '<option value="'+c.id+'"'+selected(c.id,current&&current.id)+'>'+esc(c.title)+'</option>';}).join('')+'</select></label></div><p class="ml-study-note">知识点收藏和掌握标记保存在当前浏览器。原背诵掌握记录继续沿用课程同步。</p>';
+ return tabs+controls+Library.notice()+(current?chapterPage(current.id):'<p>该学科尚无已整理的章节内容。</p>');
+}
 function chapterPage(id){
 var c=chapter(id);if(!c)return notFound();var mid=c.module||'immunology',isPath=mid==='pathogenesis';
 var recalls=data.recall.filter(function(x){return x.chapter===id||(x.citation||'').indexOf(id)>=0;});
 var verified=(data.legacy||[]).filter(function(x){return !x.archiveOnly&&!x.mergedInto&&x.chapter===id;});var cards=data.recitation.filter(function(x){return x.chapter===id;});
-return '<div class="page-head"><div><div class="eyebrow">'+esc(module(mid).name)+' / CHAPTER '+String(c.number).padStart(2,'0')+'</div><h1>'+esc(c.title)+'</h1><p>知识点、机制和来源页码</p></div><a class="link" href="#module/'+mid+'">← 返回模块目录</a></div><div class="chapter-meta"><span class="meta-chip">'+esc(c.filename)+'</span><span class="meta-chip">'+c.topics.length+' 个小节</span><span class="meta-chip">'+verified.length+' 条资料题</span></div><div class="chapter-layout"><nav class="chapter-aside"><strong>本章目录</strong>'+c.topics.map(function(t,i){return '<a href="#chapter/'+id+'/'+id+'-'+(i+1)+'">'+String(i+1).padStart(2,'0')+' '+esc(t.title)+'</a>';}).join('')+'</nav><div>'+c.topics.map(function(t,i){return '<section class="topic-card" id="'+id+'-'+(i+1)+'"><small>SECTION '+String(i+1).padStart(2,'0')+'</small><h2>'+esc(t.title)+'</h2><p style="white-space:pre-line">'+esc(clean(t.body))+'</p>'+sourceChip(t.citation)+'</section>';}).join('')+(c.focus?'<section class="topic-card"><h2>复习要求与建议</h2>'+c.focus.map(function(t){return '<p>'+esc(sourceText(t))+'</p>';}).join('')+'</section>':'')+(c.confusions?'<section class="topic-card"><h2>易混点</h2>'+c.confusions.map(function(t){return '<h3>'+esc(t[0])+'</h3><p>'+esc(t[1])+'</p>'+sourceChip(t[2]);}).join('')+'</section>':'')+chapterCourseExtras(c)+'<div class="related-box"><h3>继续复习本章</h3><div class="related-links">'+'<a href="#bank" data-bank-module="'+mid+'" data-bank-chapter="'+id+'" data-bank-tab="legacy">资料题 · '+verified.length+' 条</a><a href="#bank" data-bank-module="'+mid+'" data-bank-chapter="'+id+'" data-bank-tab="recall">考试回忆 · '+recalls.length+' 条</a><a href="#recite" data-open-module="recite" data-open-value="'+mid+'" data-open-chapter="'+id+'">背诵卡 · '+cards.length+' 张</a>'+(mid==='immunology'?'<a href="#knowledge">细胞与分子梳理</a>':'')+'</div></div></div></div>';
+return '<div class="page-head"><div><div class="eyebrow">'+esc(module(mid).name)+' / CHAPTER '+String(c.number).padStart(2,'0')+'</div><h1>'+esc(c.title)+'</h1><p>知识点、机制和来源页码</p></div><a class="link" href="#module/'+mid+'">← 返回模块目录</a></div><div class="chapter-meta"><span class="meta-chip">'+esc(c.filename)+'</span><span class="meta-chip">'+c.topics.length+' 个小节</span><span class="meta-chip">'+verified.length+' 条资料题</span></div><div class="chapter-layout"><nav class="chapter-aside"><strong>本章目录</strong>'+c.topics.map(function(t,i){return '<a href="#chapter/'+id+'/'+id+'-'+(i+1)+'">'+String(i+1).padStart(2,'0')+' '+esc(t.title)+'</a>';}).join('')+'</nav><div>'+c.topics.map(function(t,i){return '<section class="topic-card" id="'+id+'-'+(i+1)+'"><small>SECTION '+String(i+1).padStart(2,'0')+'</small><h2>'+esc(t.title)+'</h2><p style="white-space:pre-line">'+esc(clean(t.body))+'</p>'+Library.statusButtons('knowledge:'+(t.id||id+'-'+(i+1)))+Library.related(id,t.id)+sourceChip(t.citation)+'</section>';}).join('')+(c.focus?'<section class="topic-card"><h2>复习要求与建议</h2>'+c.focus.map(function(t){return '<p>'+esc(sourceText(t))+'</p>';}).join('')+'</section>':'')+(c.confusions?'<section class="topic-card"><h2>易混点</h2>'+c.confusions.map(function(t){return '<h3>'+esc(t[0])+'</h3><p>'+esc(t[1])+'</p>'+sourceChip(t[2]);}).join('')+'</section>':'')+chapterCourseExtras(c)+'<div class="related-box"><h3>继续复习本章</h3><div class="related-links">'+'<a href="#bank" data-bank-module="'+mid+'" data-bank-chapter="'+id+'" data-bank-tab="legacy">资料题 · '+verified.length+' 条</a><a href="#bank" data-bank-module="'+mid+'" data-bank-chapter="'+id+'" data-bank-tab="recall">考试回忆 · '+recalls.length+' 条</a><a href="#recite" data-open-module="recite" data-open-value="'+mid+'" data-open-chapter="'+id+'">背诵卡 · '+cards.length+' 张</a>'+(mid==='immunology'?'<a href="#knowledge">细胞与分子梳理</a>':'')+'</div></div></div></div>';
 }
 function moduleSelect(kind){return '<select class="filter-select" data-filter="'+kind+'Module" aria-label="选择学科模块">'+data.modules.map(function(m){return '<option value="'+m.id+'"'+selected(m.id,state[kind+'Module'])+'>'+esc(m.name)+' · '+m.status+'</option>';}).join('')+'</select>';}
 function chapterSelect(kind){var list=moduleChapters(state[kind+'Module']);return '<select class="filter-select" data-filter="'+kind+'Chapter" aria-label="选择章节"><option value="all">全部章节</option>'+list.map(function(c){return '<option value="'+c.id+'"'+selected(c.id,state[kind+'Chapter'])+'>'+String(c.number).padStart(2,'0')+' '+esc(c.title)+'</option>';}).join('')+'</select>';}
-function questionTypeName(v){return {single:'单选题',multiple:'多选题',term:'名词解释',short:'简答题',case:'案例题'}[v]||'待分类';}
-function typeSelect(){return '<select class="filter-select" data-filter="bankType" aria-label="选择题型"><option value="all">全部题型</option>'+['single','multiple','term','short','case'].map(function(t){return '<option value="'+t+'"'+selected(t,state.bankType)+'>'+questionTypeName(t)+'</option>';}).join('')+'</select>';}
+function questionTypeName(v){return Library.TYPE_NAMES[v]||'待分类';}
+function typeSelect(){return Library.typeOptions(state.bankType,'data-filter','bankType');}
 function topicSelect(){return '<select class="filter-select" data-filter="bankTopic" aria-label="选择发病学专题"><option value="all">全部专题</option>'+(data.pathogenesisTopics||[]).map(function(t){return '<option value="'+t.id+'"'+selected(t.id,state.bankTopic)+'>'+esc(t.name)+'</option>';}).join('')+'</select>';}
 function sourceSelect(){return '<select class="filter-select" data-filter="bankSource" aria-label="选择资料来源"><option value="all">全部资料来源</option><option value="slides"'+selected('slides',state.bankSource)+'>课堂病例整理</option><option value="pdf"'+selected('pdf',state.bankSource)+'>整合资料 PDF</option><option value="document"'+selected('document',state.bankSource)+'>课程练习资料</option></select>';}
 function bankPage(){
@@ -166,18 +256,18 @@ var all=tab==='practice'?data.practice:tab==='recall'?data.recall:(data.legacy||
 var list=all.filter(function(q){
  if(q.archiveOnly||q.mergedInto)return false;
  if((q.module||'immunology')!==m.id)return false;
- if(state.bankType!=='all'&&(q.questionType||'single')!==state.bankType)return false;
+ if(!Library.matches(q,tab,{type:state.bankType,system:state.bankSystem,disease:state.bankDisease,knowledge:state.bankKnowledge}))return false;
  if(tab==='legacy'&&state.bankSource!=='all'&&(q.sourceKind||'pdf')!==state.bankSource)return false;
- if(state.xtStatus==='review'&&!q.requiresReview)return false;
+ if(state.xtStatus==='review'&&!Library.uncertain(q))return false;
  if(state.xtQuery&&((q.prompt||q.stem||'')+' '+(q.options||[]).join(' ')+' '+q.id).toLowerCase().indexOf(state.xtQuery.toLowerCase())<0)return false;
  if(m.id==='pathogenesis'&&state.bankTopic!=='all'&&q.topic!==state.bankTopic)return false;
  return state.bankChapter==='all'||q.chapter===state.bankChapter||(tab==='recall'&&(q.citation||'').indexOf(state.bankChapter)>=0);
 });
-var signature=[m.id,tab,state.bankType,state.bankChapter,state.bankTopic,state.bankSource,state.xtStatus,state.xtQuery].join('|');
+var signature=[m.id,tab,state.bankType,state.bankChapter,state.bankTopic,state.bankSource,state.xtStatus,state.xtQuery,state.bankSystem,state.bankDisease,state.bankKnowledge].join('|');
 if(state.bankSignature!==signature){state.bankIndex=0;state.bankSignature=signature;}
 if(state.bankTarget){var target=list.findIndex(function(q){return q.id===state.bankTarget;});if(target>=0)state.bankIndex=target;state.bankTarget=null;}
 state.bankIndex=Math.min(Math.max(0,state.bankIndex||0),Math.max(0,list.length-1));bankQueue=list;
-var head='<div class="page-head"><div><div class="eyebrow">QUESTION LIBRARY</div><h1>题库</h1><p>一次专注一道题。选好后手动提交，查看解析，再进入下一题；答错自动加入错题本。</p></div><a class="btn btn-soft" href="#mistakes">错题本 · <span data-notebook-count>'+quiz.pendingCount()+'</span> 题待复习</a></div><div class="filters">'+moduleSelect('bank')+'<div class="tabs"><button class="tab'+(tab==='practice'?' active':'')+'" data-tab="practice">考点自测</button><button class="tab'+(tab==='recall'?' active':'')+'" data-tab="recall">考试回忆</button><button class="tab'+(tab==='legacy'?' active':'')+'" data-tab="legacy">资料题库</button></div>'+(moduleChapters(m.id).length?chapterSelect('bank'):'')+(m.id==='pathogenesis'?topicSelect():'')+(tab==='legacy'?sourceSelect():'')+typeSelect()+'<span class="count">'+list.length+' 条</span></div>';
+var head='<div class="page-head"><div><div class="eyebrow">QUESTION LIBRARY</div><h1>题库</h1><p>一次专注一道题。选好后手动提交，查看解析，再进入下一题；答错自动加入错题本。</p></div><a class="btn btn-soft" href="#mistakes">错题本 · <span data-notebook-count>'+quiz.pendingCount()+'</span> 题待复习</a></div><div class="filters">'+moduleSelect('bank')+'<div class="tabs"><button class="tab'+(tab==='practice'?' active':'')+'" data-tab="practice">考点自测</button><button class="tab'+(tab==='recall'?' active':'')+'" data-tab="recall">考试回忆</button><button class="tab'+(tab==='legacy'?' active':'')+'" data-tab="legacy">资料题库</button></div>'+(moduleChapters(m.id).length?chapterSelect('bank'):'')+(m.id==='pathogenesis'?topicSelect():'')+(tab==='legacy'?sourceSelect():'')+typeSelect()+Library.facets(all.filter(function(q){return !q.archiveOnly&&!q.mergedInto&&(q.module||'immunology')===m.id;}),tab,{system:state.bankSystem,disease:state.bankDisease,knowledge:state.bankKnowledge})+'<span class="count">'+list.length+' 条</span></div>';
 var intro=tab==='practice'?'<div class="subtle-alert">此栏为新编自测题。原始资料题和考试回忆分别分类。</div>':tab==='recall'?'<div class="subtle-alert">此栏来自考试回忆图片。仅恢复原图中可确认的选项，缺失题干或选项不补造；完整题目才可自动判分。</div>':'<div class="subtle-alert">资料题已按题干合并，相同题目保留一组选项。待核题保留原文答案和核对提示，不自动判分。</div>';
 var tools='<div class="filters xt-filters"><form id="materialsSearch" class="xt-search" role="search"><input name="query" type="search" value="'+esc(state.xtQuery||'')+'" placeholder="搜索题干、选项或题号" aria-label="搜索资料题目"><button type="submit" class="tiny-btn">搜索</button></form><select class="filter-select" data-material-status aria-label="资料核对状态"><option value="all"'+selected('all',state.xtStatus)+'>全部题目</option><option value="review"'+selected('review',state.xtStatus)+'>待核对</option></select><button type="button" class="tiny-btn" data-material-reset>重置</button></div>';
 if(!list.length)return head+intro+tools+'<div class="empty">此筛选下暂没有已收录的题目。</div>';
@@ -219,16 +309,17 @@ var detail='';
 if(!a.result.correct&&isMulti){if(a.result.extra.length)detail+='错选：'+letters(a.result.extra)+'。';if(a.result.missing.length)detail+='漏选：'+letters(a.result.missing)+'。';}
 result='<div class="quiz-feedback '+(a.result.correct?'is-correct':'is-wrong')+'" role="status" tabindex="-1" data-quiz-feedback><strong>'+(a.result.correct?'✓ 答对了':'✕ 答错了')+'</strong><p>你的答案：'+letters(a.selected)+' · 正确答案：'+letters(right)+'</p>'+(detail?'<p>'+detail+'</p>':'')+'<div class="quiz-analysis"><b>解析</b><p>'+esc(quiz.explanation(m)).replace(/\n/g,'<br>')+'</p></div>'+(!a.result.correct?'<p class="save-hint">已加入错题本，可稍后重新作答。</p>':'')+(quiz.storageError()?'<p class="storage-error">'+esc(quiz.storageError())+'</p>':'')+'</div>';
 }
-return '<article class="question choice-card" data-quiz-key="'+esc(key)+'"><div class="question-top"><span class="type">'+esc(label)+' · '+(isMulti?'多选题':'单选题')+'</span><span class="qid">'+esc(q.id)+'</span></div>'+(q.progress?'<span class="question-progress">'+esc(q.progress)+'</span>':'')+Years.question(q,source)+'<h3 id="'+promptId+'">'+esc(q.prompt||q.stem)+'</h3><p class="quiz-instruction">'+(isMulti?'可选多个选项，全部选对才算正确。':'选择一个选项。')+'选好后点击“提交答案”。</p><div class="choices" role="group" aria-labelledby="'+promptId+'">'+options+'</div><div class="quiz-actions">'+(submitted?'<button type="button" class="tiny-btn" data-retry-choice="'+esc(key)+'">重新作答</button>':'<button type="button" class="tiny-btn primary" data-submit-choice="'+esc(key)+'"'+(!a.selected.length?' disabled':'')+'>提交答案</button>')+'<span class="selection-hint" aria-live="polite">'+(submitted?'本次作答已提交':a.selected.length?'已选 '+letters(a.selected)+'，尚未提交':'尚未选择')+'</span></div>'+result+quizFooter(q,source)+'</article>';
+return '<article class="question choice-card" data-quiz-key="'+esc(key)+'"><div class="question-top"><span class="type">'+esc(label)+' · '+esc(Library.TYPE_NAMES[Library.type(q,source)])+'</span><span class="qid">'+esc(q.id)+'</span></div>'+(q.progress?'<span class="question-progress">'+esc(q.progress)+'</span>':'')+Years.question(q,source)+Library.favoriteButton('question:'+key)+'<h3 id="'+promptId+'">'+esc(q.prompt||q.stem)+'</h3><p class="quiz-instruction">'+(isMulti?'可选多个选项，全部选对才算正确。':'选择一个选项。')+'选好后点击“提交答案”。</p><div class="choices" role="group" aria-labelledby="'+promptId+'">'+options+'</div><div class="quiz-actions">'+(submitted?'<button type="button" class="tiny-btn" data-retry-choice="'+esc(key)+'">重新作答</button>':'<button type="button" class="tiny-btn primary" data-submit-choice="'+esc(key)+'"'+(!a.selected.length?' disabled':'')+'>提交答案</button>')+'<span class="selection-hint" aria-live="polite">'+(submitted?'本次作答已提交':a.selected.length?'已选 '+letters(a.selected)+'，尚未提交':'尚未选择')+'</span></div>'+result+quizFooter(q,source)+'</article>';
 }
 function manualSaveButton(q,source){var key=CourseQuiz.key(source,q.id),saved=!!quiz.getEntry(key);return '<button type="button" class="tiny-btn" data-save-mistake="'+esc(key)+'"'+(saved?' disabled':'')+'>'+(saved?'已在错题本':'加入错题本')+'</button>';}
 function practiceCard(q){return CourseQuiz.answers(q)?choiceCard(q,'practice'):manualCard(q,'practice');}
 function manualCard(q,source){
 var title=q.prompt||q.stem||'',key=CourseQuiz.key(source,q.id),label=source==='legacy'?(q.sourceKind==='slides'?'课件病例':'资料题库'):source==='recall'?'考试回忆':'考点自测';
-var answer=q.requiresReview?'原文参考答案：'+(q.originalAnswer||'原资料未提供完整答案')+'。\n待核对：'+q.reviewNote:q.courseReferenceAnswer||q.answer||q.note||'原资料未提供可确认的答案。';
+var answer=Library.uncertain(q)?'原文参考答案：'+(q.originalAnswer||'原资料未提供完整答案')+'。\n待核对：'+q.reviewNote:q.courseReferenceAnswer||q.answer||q.note||'原资料未提供可确认的答案。';
+var caseWork=q.questionType==='case'?'<section class="ml-case-step"><h4>分步作答</h4><label>按原题小问列出判断、依据与结论<textarea class="note-input" placeholder="先独立列出各小问的答案，再展开原题参考答案。"></textarea></label></section>':'';
 var options=q.options?'<div class="legacy-options">'+q.options.map(function(o,i){return '<div class="legacy-option"><b>'+String.fromCharCode(65+i)+'</b><span>'+esc(o)+'</span></div>';}).join('')+'</div>':'';
-var extra=(q.image?'<a href="./assets/'+encodeURIComponent(q.image)+'" target="_blank" rel="noopener">查看回忆原图 ↗</a>':'');
-return '<article class="question '+(source==='recall'?'recall-card':'legacy-card')+'" data-quiz-key="'+esc(key)+'"><div class="question-top"><span class="type">'+label+' · '+questionTypeName(q.questionType||'single')+'</span><span class="qid">'+esc(q.id)+'</span></div>'+(q.progress?'<span class="question-progress">'+esc(q.progress)+'</span>':'')+Years.question(q,source)+'<h3>'+esc(title)+'</h3>'+(q.requiresReview?'<p class="xt-review-note">'+esc(q.reviewStatus||'待核对')+'：本题保留原文内容，暂不自动判分。</p>':'')+options+'<div class="quiz-actions"><button type="button" class="tiny-btn primary" data-reveal-manual>查看'+(q.requiresReview?'原文答案与核对说明':(q.answer||q.courseReferenceAnswer)?'参考答案':'核对状态')+'</button>'+manualSaveButton(q,source)+'</div><div class="recall-answer" hidden><strong>'+esc(q.requiresReview?'原文答案（待核对）':(q.courseReferenceAnswer?'课件整理参考答案（原回忆未提供）':q.answerLabel||(source==='legacy'?'课件核对后的参考答案':'参考答案')))+'</strong><p>'+esc(answer).replace(/\n/g,'<br>')+'</p>'+(q.answer&&q.note?'<p class="answer-note">'+esc(q.note)+'</p>':'')+extra+'</div>'+quizFooter(q,source)+'</article>';
+var extra=(q.image?'<a href="'+esc(window.StudyMedia.variant('assets/'+q.image,'preview'))+'" target="_blank" rel="noopener">查看回忆预览 ↗</a> · <a href="./assets/'+encodeURIComponent(q.image)+'" target="_blank" rel="noopener">高清原图 ↗</a>':'');
+return '<article class="question '+(source==='recall'?'recall-card':'legacy-card')+'" data-quiz-key="'+esc(key)+'"><div class="question-top"><span class="type">'+label+' · '+questionTypeName(q.questionType||'single')+'</span><span class="qid">'+esc(q.id)+'</span></div>'+(q.progress?'<span class="question-progress">'+esc(q.progress)+'</span>':'')+Years.question(q,source)+'<h3>'+esc(title)+'</h3>'+caseWork+(Library.uncertain(q)?'<p class="xt-review-note">'+esc(q.reviewStatus||'待核对')+'：本题保留原文内容，暂不自动判分。</p>':'')+options+Library.favoriteButton('question:'+key)+'<div class="quiz-actions"><button type="button" class="tiny-btn primary" data-reveal-manual>查看'+(q.requiresReview?'原文答案与核对说明':(q.answer||q.courseReferenceAnswer)?'参考答案':'核对状态')+'</button>'+manualSaveButton(q,source)+'</div><div class="recall-answer" hidden><strong>'+esc(q.requiresReview?'原文答案（待核对）':(q.courseReferenceAnswer?'课件整理参考答案（原回忆未提供）':q.answerLabel||(source==='legacy'?'课件核对后的参考答案':'参考答案')))+'</strong><p>'+esc(answer).replace(/\n/g,'<br>')+'</p>'+(q.answer&&q.note?'<p class="answer-note">'+esc(q.note)+'</p>':'')+extra+'</div>'+quizFooter(q,source)+'</article>';
 }
 function recallCard(q){return CourseQuiz.answers(q)?choiceCard(q,'recall'):manualCard(q,'recall');}
 function legacyCard(q){return CourseQuiz.answers(q)?choiceCard(q,'legacy'):manualCard(q,'legacy');}
@@ -259,14 +350,11 @@ return false;
 }
 
 function recitePage(){
-var cards=data.recitation.filter(function(x){return (x.module||'immunology')===state.reciteModule&&(state.reciteChapter==='all'||x.chapter===state.reciteChapter);});
-var n=cards.filter(function(x){return mastery.has(x.id);}).length;
-var head='<div class="page-head"><div><div class="eyebrow">ACTIVE RECALL</div><h1>问答题背诵</h1><p>先想答案，再展开要点；每张卡片都能回到课件页码。</p></div></div>'+
-'<div class="filters">'+moduleSelect('recite')+chapterSelect('recite')+'<span class="count">'+cards.length+' 张卡片</span></div>';
-if(!cards.length)return head+'<div class="empty">当前模块尚未整理背诵卡。可先进入<a class="link" href="#module/'+esc(state.reciteModule)+'">模块目录</a>查看已有知识点与课件。</div>';
-return head+'<div class="study-banner" style="margin:0 0 22px"><div style="width:100%"><strong>本次筛选：已掌握 '+n+' / '+cards.length+'</strong><div class="progress-bar"><span style="width:'+(cards.length?Math.round(n/cards.length*100):0)+'%"></span></div><span class="progress-copy">登录并连接云同步后，掌握标记可随账号保存；状态见页面顶部。</span></div></div>'+
-'<div class="recite-grid">'+cards.map(function(c){return '<article class="flashcard'+(mastery.has(c.id)?' mastered':'')+'" data-card="'+c.id+'"><span class="label">'+esc(chapter(c.chapter).title)+' · '+(mastery.has(c.id)?'已掌握':'待背诵')+'</span>'+Years.question(c,'recitation')+'<h3>'+esc(c.prompt)+'</h3><div class="answer" hidden>'+esc(c.answer)+'</div><div class="flash-foot"><button class="tiny-btn primary" data-reveal="'+c.id+'">显示答案</button><button class="tiny-btn" data-mastery="'+c.id+'">'+(mastery.has(c.id)?'标记需再背':'标记已掌握')+'</button><small>来源：'+esc(sourceText(c.source))+Years.citation(c.source)+'</small></div></article>';}).join('')+'</div>';
+ var cards=data.recitation.filter(function(x){return (x.module||'immunology')===state.reciteModule&&(state.reciteChapter==='all'||x.chapter===state.reciteChapter)&&(state.reciteType==='all'||x.questionType===state.reciteType)&&(state.reciteStatus==='all'||(state.reciteStatus==='mastered'?mastery.has(x.id):!mastery.has(x.id)))&&(state.reciteFavorite==='all'||Library.read().favorites.includes('recite:'+x.id));});
+ var head='<div class="page-head"><div><div class="eyebrow">ACTIVE RECALL</div><h1>问答题背诵</h1><p>按学科、章节与题型背诵。先回忆，再翻转查看参考答案；病例分析仍在题库独立作答。</p></div></div><div class="filters">'+moduleSelect('recite')+chapterSelect('recite')+Library.typeOptions(state.reciteType,'data-filter','reciteType',false)+Library.esc(' ')+ '<select class="filter-select" data-filter="reciteStatus" aria-label="掌握状态">'+[['all','全部状态'],['mastered','已掌握'],['review','待复习']].map(function(x){return '<option value="'+x[0]+'"'+selected(x[0],state.reciteStatus)+'>'+x[1]+'</option>';}).join('')+'</select><select class="filter-select" data-filter="reciteFavorite" aria-label="背诵收藏"><option value="all">全部卡片</option><option value="saved"'+selected('saved',state.reciteFavorite)+'>仅收藏</option></select><span class="count">'+cards.length+' 张卡片</span></div><p class="ml-study-note">背诵掌握标记沿用课程同步；新增收藏保存在当前浏览器。原答案提纲为原文分句，存疑卡不参与掌握自评。</p>';
+ return head+Library.notice()+(cards.length?'<div class="recite-grid">'+cards.map(function(c){return Library.reciteCard(c,{mastered:mastery.has(c.id),chapter:chapter(c.chapter)?.title||module(c.module||'immunology')?.name||'综合',years:Years.question(c,'recitation'),source:sourceText(c.source)});}).join('')+'</div>':'<div class="empty">当前筛选下没有背诵卡。</div>');
 }
+
 function searchPage(query){
 var term=(query||'').trim().toLowerCase();
 var results=[];
@@ -284,7 +372,8 @@ function notFound(){return '<div class="placeholder"><div class="big">页面未�
 function page(r){
 if(r.path==='home')return home();
 if(r.path==='map')return mapPage();
-if(r.path==='knowledge')return window.CourseKnowledge?CourseKnowledge.render(state,data):'<div class="empty">知识点梳理资料暂未载入。</div>';
+if(r.path==='knowledge')return knowledgePage();
+if(r.path==='diseases'||r.path.indexOf('diseases/')===0)return Library.diseasesPage(r.path.split('/')[1]||'');
 if(r.path==='bank')return bankPage();
 if(r.path==='xuexitong'){state.bankTab='legacy';state.bankModule='immunology';return bankPage();}
 if(r.path==='mistakes')return mistakesPage();
@@ -296,6 +385,14 @@ if(r.path.indexOf('chapter/')===0)return chapterPage(r.path.split('/')[1]);
 return notFound();
 }
 function render(preserve){
+ if(!data)return;var current=route(),hash=location.hash;
+ if(window.StudyRouteData&&!window.StudyRouteData.ready(current)){
+  app.innerHTML='<p class="boot" role="status">正在载入知识点资料…</p>';
+  window.StudyRouteData.ensure(current).then(function(){if(location.hash===hash)render(preserve);}).catch(function(error){if(location.hash===hash)window.StudyRuntime.fail(error.message);});return;
+ }
+ try{renderContent(preserve);}catch(error){window.StudyRuntime.fail('本页数据暂时不可用，请返回课程首页或重试。');console.warn('Course render failed:',error.message);}
+}
+function renderContent(preserve){
 if(!data)return;
 var y=preserve?window.scrollY:0;
 var r=route();
@@ -308,35 +405,39 @@ if(r.path.indexOf('chapter/')===0){var anchor=r.path.split('/')[2];if(anchor){va
 }
 window.addEventListener('hashchange',function(){render(false);});
 app.addEventListener('click',function(e){
+if(Library.click(e)){render(true);return;}
+var knowledgeScope=e.target.closest('[data-knowledge-scope]');if(knowledgeScope){state.knowledgeScope=knowledgeScope.dataset.knowledgeScope;render(true);return;}
 var menu=e.target.closest('#menuBtn');if(menu){document.getElementById('side').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');return;}
 if(e.target.closest('#overlay')){document.getElementById('side').classList.remove('open');document.getElementById('overlay').classList.remove('show');return;}
 var nav=e.target.closest('.side a');if(nav){document.getElementById('side').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
 var openModule=e.target.closest('[data-open-module]');if(openModule){e.preventDefault();state[openModule.dataset.openModule+'Module']=openModule.dataset.openValue;if(openModule.dataset.openModule==='recite')state.reciteChapter=openModule.dataset.openChapter||'all';go('#'+openModule.dataset.openModule);return;}
-var bankLink=e.target.closest('[data-bank-module]');if(bankLink){e.preventDefault();state.bankModule=bankLink.dataset.bankModule;state.bankTarget=bankLink.dataset.bankQuestion||null;state.bankIndex=0;state.bankChapter=bankLink.dataset.bankChapter||'all';state.bankType='all';state.bankTopic=bankLink.dataset.bankTopic||'all';state.bankSource='all';state.bankPageIndex=1;state.bankTab=bankLink.dataset.bankTab||'recall';state.xtQuery='';state.xtStatus='all';if(state.bankTab==='xuexitong'){state.xtPage=1;state.xtSection='all';state.xtStatus='all';state.xtQuery='';}if(location.hash==='#bank')render(false);else go('#bank');return;}
+var bankLink=e.target.closest('[data-bank-module]');if(bankLink){e.preventDefault();state.bankModule=bankLink.dataset.bankModule;state.bankSystem='all';state.bankDisease='all';state.bankKnowledge='all';state.bankTarget=bankLink.dataset.bankQuestion||null;state.bankIndex=0;state.bankChapter=bankLink.dataset.bankChapter||'all';state.bankType='all';state.bankTopic=bankLink.dataset.bankTopic||'all';state.bankSource='all';state.bankPageIndex=1;state.bankTab=bankLink.dataset.bankTab||'recall';state.xtQuery='';state.xtStatus='all';if(state.bankTab==='xuexitong'){state.xtPage=1;state.xtSection='all';state.xtStatus='all';state.xtQuery='';}if(location.hash==='#bank')render(false);else go('#bank');return;}
 var sequence=e.target.closest('[data-bank-step]');if(sequence&&!sequence.disabled){state.bankIndex+=Number(sequence.dataset.bankStep);render(false);var runner=app.querySelector('.bank-runner');if(runner){runner.scrollIntoView({block:'start'});var heading=runner.querySelector('h3');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}return;}
 var pageButton=e.target.closest('[data-bank-page]');if(pageButton&&!pageButton.disabled){state.bankPageIndex=Number(pageButton.dataset.bankPage);render(false);return;}
 var tab=e.target.closest('[data-tab]');if(tab){state.bankTab=tab.dataset.tab;state.xtQuery='';state.xtStatus='all';state.bankType='all';state.bankChapter='all';state.bankPageIndex=1;state.bankSource='all';render(true);return;}
 if(window.CourseKnowledge){var knowledgeAction=CourseKnowledge.click(e,state);if(knowledgeAction.handled){e.preventDefault();if(route().path==='knowledge')render(knowledgeAction.preserve);else go('#knowledge');return;}}
 var xtPage=e.target.closest('[data-xt-page]');if(xtPage&&!xtPage.disabled){state.xtPage=Number(xtPage.dataset.xtPage);render(false);return;}
 var xtReset=e.target.closest('[data-xt-reset]');if(xtReset){state.xtSection='all';state.xtStatus='all';state.xtQuery='';state.xtPage=1;state.bankChapter='all';state.bankType='all';render(false);return;}
-var materialReset=e.target.closest('[data-material-reset]');if(materialReset){state.xtQuery='';state.xtStatus='all';state.bankChapter='all';state.bankType='all';state.bankSource='all';state.bankPageIndex=1;render(false);return;}
+var materialReset=e.target.closest('[data-material-reset]');if(materialReset){state.xtQuery='';state.xtStatus='all';state.bankChapter='all';state.bankType='all';state.bankSource='all';state.bankSystem='all';state.bankDisease='all';state.bankKnowledge='all';state.bankPageIndex=1;render(false);return;}
 if(handleQuizClick(e))return;
-var reveal=e.target.closest('[data-reveal]');if(reveal){var card=reveal.closest('.flashcard');var answer=card.querySelector('.answer');answer.hidden=!answer.hidden;reveal.textContent=answer.hidden?'显示答案':'收起答案';return;}
-var mark=e.target.closest('[data-mastery]');if(mark){var id=mark.dataset.mastery;if(mastery.has(id))mastery.delete(id);else mastery.add(id);try{learningStorage().setItem('disease-biology-mastery-v1',JSON.stringify(Array.from(mastery)));}catch(err){}if(window.CourseSync)window.CourseSync.notify({kind:'mastery',key:id,mastered:mastery.has(id)});render(true);return;}
+var reveal=e.target.closest('[data-reveal]');if(reveal){var card=reveal.closest('.flashcard');var answer=card.querySelector('.answer');answer.hidden=!answer.hidden;reveal.textContent=answer.hidden?'翻转查看答案':'收起答案';reveal.setAttribute('aria-expanded',String(!answer.hidden));return;}
+var mark=e.target.closest('[data-mastery]');if(mark){var id=mark.dataset.mastery;var cardModel=data.recitation.find(function(c){return c.id===id;});if(!cardModel||Library.uncertain(cardModel)||!cardModel.answer)return;if(mastery.has(id))mastery.delete(id);else mastery.add(id);try{learningStorage().setItem('disease-biology-mastery-v1',JSON.stringify(Array.from(mastery)));}catch(err){}if(window.CourseSync)window.CourseSync.notify({kind:'mastery',key:id,mastered:mastery.has(id)});render(true);return;}
 });
 app.addEventListener('change',function(e){
+if(e.target.hasAttribute('data-ml-filter')){var facet=e.target.dataset.mlFilter;state['bank'+facet[0].toUpperCase()+facet.slice(1)]=e.target.value;state.bankIndex=0;render(true);return;}
 if(window.CourseKnowledge&&CourseKnowledge.change(e,state)){render(true);return;}
 var xtFilter=e.target.dataset.xtFilter;if(xtFilter){state[xtFilter]=e.target.value;state.xtPage=1;render(true);return;}
 if(e.target.hasAttribute('data-material-status')){state.xtStatus=e.target.value;state.bankPageIndex=1;render(true);return;}
 var f=e.target.dataset.filter;if(!f)return;
 state[f]=e.target.value;if(f.indexOf('bank')===0){state.bankPageIndex=1;state.xtPage=1;}
-if(f==='bankModule'){state.xtQuery='';state.xtStatus='all';state.bankChapter='all';state.bankType='all';state.bankTopic='all';state.bankSource='all';}
+if(f==='knowledgeModule')state.knowledgeChapter='all';
+if(f==='bankModule'){state.bankSystem='all';state.bankDisease='all';state.bankKnowledge='all';state.xtQuery='';state.xtStatus='all';state.bankChapter='all';state.bankType='all';state.bankTopic='all';state.bankSource='all';}
 if(f==='reciteModule')state.reciteChapter='all';
 render(true);
 });
 app.addEventListener('submit',function(e){if(window.CourseKnowledge&&CourseKnowledge.submit(e,state)){render(true);return;}if(e.target.id==='bankJump'){e.preventDefault();var raw=Number(e.target.elements.question.value);if(Number.isInteger(raw)&&raw>=1&&raw<=bankQueue.length){state.bankIndex=raw-1;render(false);var runner=app.querySelector('.bank-runner');if(runner)runner.scrollIntoView({block:'start'});}return;}if(e.target.id==='materialsSearch'){e.preventDefault();state.xtQuery=e.target.elements.query.value.trim();state.bankPageIndex=1;render(false);return;}if(e.target.id==='globalSearch'){e.preventDefault();var q=e.target.elements.q.value.trim();go('#search?q='+encodeURIComponent(q));}});
 function createQuiz(){return CourseQuiz.create(data,{storage:learningStorage(),onChange:function(change){if(window.CourseSync)window.CourseSync.notify(change);}});}
-function initCourse(d){if(window.CourseMaterials)window.CourseMaterials.merge(d);if(window.CourseUpdate)window.CourseUpdate.merge(d);data=d;quiz=createQuiz();render(false);if(window.CourseSync)window.CourseSync.start({data:data,onUpdate:function(ownerChanged){if(ownerChanged)quiz=createQuiz();else quiz.reload();readMastery();render(true);}});}
+function initCourse(d){if(!d||!Array.isArray(d.modules)||!Array.isArray(d.chapters)||!d.files||!window.CourseQuiz){window.StudyRuntime.fail('课程数据缺失或格式不完整，请重试。');return;}for(var key of ['practice','legacy','recall','recitation','pathogenesisChapters','pathogenesisTopics','pathogenesisFiles'])if(!Array.isArray(d[key]))d[key]=[];if(window.CourseMaterials)window.CourseMaterials.merge(d);if(window.CourseUpdate)window.CourseUpdate.merge(d);d.recitation=Library.recitation(d);data=d;quiz=createQuiz();render(false);if(window.CourseSync)window.CourseSync.start({data:data,onUpdate:function(ownerChanged){if(ownerChanged)quiz=createQuiz();else quiz.reload();readMastery();render(true);}});}
 window.addEventListener('storage',function(e){if(quiz&&e.key===CourseQuiz.storageKey){quiz.reload();if(route().path==='mistakes')render(true);else updateNotebookIndicators();}});
 if(window.COURSE_DATA){initCourse(window.COURSE_DATA);}else fetch('./content.json?v=20261128-source-years').then(function(r){if(!r.ok)throw new Error('内容文件读取失败');return r.json();}).then(function(d){initCourse(d);}).catch(function(err){app.innerHTML='<div class="boot"><div class="boot-mark">!</div><p>课程资料暂时无法载入，请刷新页面。</p><small>'+esc(err.message)+'</small></div>';});
 })();
